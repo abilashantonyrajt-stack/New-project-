@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pascal & Pearls — The Pearl Era</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;0,6..96,900;1,6..96,400;1,6..96,700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --obsidian: #0D0D0D;
+    --gold: #C5A059;
+    --gold-light: #E2C47E;
+    --gold-dark: #8B6B2A;
+    --navy: #0E1C3A;
+    --navy-bright: #162B5C;
+    --white: #F5F0E8;
+    --off-white: #EDE8DF;
+    --grey: #888;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--obsidian);
+    color: var(--white);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  #cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform .1s, width .25s, height .25s, background .25s;
+    mix-blend-mode: difference;
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform .18s ease, width .3s, height .3s, opacity .3s;
+    opacity: .6;
+  }
+  body:hover #cursor { opacity: 1; }
+
+  /* ── ANNOUNCEMENT BAR ── */
+  #announcement {
+    background: linear-gradient(90deg, var(--navy) 0%, #0A1428 50%, var(--navy) 100%);
+    border-bottom: 1px solid rgba(197,160,89,.25);
+    padding: 10px 0;
+    overflow: hidden;
+    position: relative;
+    z-index: 100;
+  }
+  .announce-track {
+    display: flex;
+    gap: 80px;
+    width: max-content;
+    animation: marquee 28s linear infinite;
+  }
+  .announce-track span {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+  .announce-track span::before { content: '✦  '; opacity: .6; }
+  @keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+  /* ── NAVIGATION ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5vw;
+    height: 72px;
+    background: rgba(13,13,13,.85);
+    backdrop-filter: blur(24px) saturate(1.4);
+    border-bottom: 1px solid rgba(197,160,89,.12);
+    transition: background .4s;
+  }
+  .nav-logo {
+    font-family: 'Bodoni Moda', serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--white);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-logo .logo-icon {
+    width: 34px; height: 34px;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,.6);
+    text-decoration: none;
+    transition: color .3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; left: 0;
+    width: 0; height: 1px;
+    background: var(--gold);
+    transition: width .3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-actions { display: flex; align-items: center; gap: 18px; }
+  .bag-btn {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(197,160,89,.5);
+    padding: 8px 20px;
+    background: transparent;
+    cursor: none;
+    transition: background .3s, color .3s;
+  }
+  .bag-btn:hover { background: var(--gold); color: var(--obsidian); }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative;
+    height: 100vh;
+    min-height: 700px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp .9s .4s forwards;
+  }
+  .hero-title {
+    font-family: 'Bodoni Moda', serif;
+    font-size: clamp(64px, 10vw, 140px);
+    font-weight: 900;
+    line-height: .95;
+    letter-spacing: -.01em;
+    color: var(--white);
+    opacity: 0;
+    animation: fadeUp .9s .65s forwards;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+    display: block;
+  }
+  .hero-sub {
+    margin-top: 28px;
+    font-size: 13px;
+    font-weight: 300;
+    letter-spacing: .12em;
+    color: rgba(245,240,232,.55);
+    opacity: 0;
+    animation: fadeUp .9s .9s forwards;
+  }
+  .hero-cta-row {
+    margin-top: 48px;
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeUp .9s 1.1s forwards;
+    pointer-events: all;
+  }
+  .btn-primary {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    padding: 16px 40px;
+    background: var(--gold);
+    color: var(--obsidian);
+    border: none;
+    cursor: none;
+    transition: transform .25s, box-shadow .25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,.15);
+    transform: translateX(-101%);
+    transition: transform .35s;
+  }
+  .btn-primary:hover::after { transform: translateX(0); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(197,160,89,.35); }
+  .btn-ghost {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    padding: 15px 40px;
+    background: transparent;
+    color: var(--white);
+    border: 1px solid rgba(245,240,232,.35);
+    cursor: none;
+    transition: border-color .25s, color .25s;
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeIn 1s 1.8s forwards;
+  }
+  .hero-scroll span {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,.35);
+  }
+  .scroll-line {
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(to bottom, rgba(197,160,89,.6), transparent);
+    animation: scrollPulse 2.4s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100%{transform:scaleY(1);opacity:.6}
+    50%{transform:scaleY(1.3);opacity:1}
+  }
+
+  @keyframes fadeUp {
+    from{opacity:0;transform:translateY(28px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  @keyframes fadeIn {
+    from{opacity:0} to{opacity:1}
+  }
+
+  /* ── SECTION UTILITY ── */
+  section { padding: 120px 5vw; }
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: block;
+  }
+  .section-title {
+    font-family: 'Bodoni Moda', serif;
+    font-size: clamp(36px, 5vw, 68px);
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--white);
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+  .divider {
+    width: 60px; height: 1px;
+    background: linear-gradient(to right, var(--gold), transparent);
+    margin: 28px 0;
+  }
+
+  /* ── MARQUEE STRIP ── */
+  .strip {
+    padding: 22px 0;
+    border-top: 1px solid rgba(197,160,89,.15);
+    border-bottom: 1px solid rgba(197,160,89,.15);
+    overflow: hidden;
+    background: rgba(197,160,89,.03);
+  }
+  .strip-track {
+    display: flex;
+    gap: 60px;
+    width: max-content;
+    animation: marquee 22s linear infinite;
+  }
+  .strip-track span {
+    font-family: 'Bodoni Moda', serif;
+    font-size: 13px;
+    font-style: italic;
+    color: rgba(197,160,89,.5);
+    white-space: nowrap;
+    letter-spacing: .1em;
+  }
+
+  /* ── PRODUCT GRID ── */
+  #bestsellers { background: var(--obsidian); }
+  .products-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 64px;
+  }
+  .view-all {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(197,160,89,.4);
+    padding-bottom: 2px;
+    transition: opacity .25s;
+    cursor: none;
+  }
+  .view-all:hover { opacity: .7; }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+  }
+
+  @media (max-width: 900px) {
+    .product-grid { grid-template-columns: repeat(2, 1fr); }
+    .products-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+    nav .nav-links { display: none; }
+  }
+  @media (max-width: 540px) {
+    .product-grid { grid-template-columns: 1fr; }
+  }
+
+  .product-card {
+    position: relative;
+    border: 1px solid rgba(197,160,89,.15);
+    background: rgba(14,28,58,.08);
+    overflow: hidden;
+    transition: border-color .35s, transform .35s;
+    cursor: none;
+  }
+  .product-card:hover {
+    border-color: rgba(197,160,89,.5);
+    transform: translateY(-6px);
+  }
+  .product-card:hover .card-overlay { opacity: 1; }
+  .product-card:hover .card-3d-canvas { transform: scale(1.03); }
+
+  .product-3d-wrap {
+    position: relative;
+    height: 320px;
+    background: linear-gradient(145deg, #0A0A14 0%, #0E1C3A22 100%);
+    overflow: hidden;
+  }
+  .card-3d-canvas {
+    width: 100%; height: 100%;
+    transition: transform .6s ease;
+    display: block;
+  }
+  .card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(13,13,13,.8) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity .35s;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 24px;
+  }
+  .card-quick-add {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    padding: 12px 28px;
+    background: var(--gold);
+    color: var(--obsidian);
+    border: none;
+    cursor: none;
+    transition: transform .2s;
+  }
+  .card-quick-add:hover { transform: scale(1.04); }
+  .card-badge {
+    position: absolute;
+    top: 16px; right: 16px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    background: var(--gold);
+    color: var(--obsidian);
+  }
+
+  .card-body { padding: 22px 20px 24px; }
+  .card-material {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .card-name {
+    font-family: 'Bodoni Moda', serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-price {
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    color: var(--gold-light);
+  }
+  .add-bag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    padding: 9px 18px;
+    border: 1px solid rgba(197,160,89,.5);
+    color: var(--gold);
+    background: transparent;
+    cursor: none;
+    transition: background .25s, color .25s;
+  }
+  .add-bag:hover { background: var(--gold); color: var(--obsidian); }
+
+  /* ── PARALLAX HERITAGE SECTION ── */
+  #heritage {
+    position: relative;
+    overflow: hidden;
+    background: var(--navy);
+    padding: 140px 5vw;
+  }
+  .heritage-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 80% 50%, rgba(197,160,89,.06) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 80%, rgba(22,43,92,.4) 0%, transparent 70%);
+  }
+  .heritage-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+  }
+  @media(max-width:768px){ .heritage-grid{grid-template-columns:1fr;gap:48px;} }
+  .heritage-text p {
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.9;
+    color: rgba(245,240,232,.65);
+    margin-bottom: 20px;
+  }
+  .heritage-text strong { color: var(--gold); font-weight: 500; }
+  .heritage-visual {
+    position: relative;
+    height: 480px;
+  }
+  #heritage-canvas {
+    width: 100%; height: 100%;
+    display: block;
+  }
+  .heritage-label {
+    position: absolute;
+    bottom: 0; right: 0;
+    padding: 20px 24px;
+    border: 1px solid rgba(197,160,89,.2);
+    background: rgba(13,13,13,.75);
+    backdrop-filter: blur(12px);
+  }
+  .heritage-label p {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .1em;
+    color: var(--gold);
+    margin: 0;
+  }
+  .heritage-label span {
+    font-family: 'Bodoni Moda', serif;
+    font-size: 17px;
+    color: var(--white);
+    display: block;
+    margin-top: 4px;
+  }
+
+  /* ── STATS STRIP ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid rgba(197,160,89,.15);
+    border-bottom: 1px solid rgba(197,160,89,.15);
+  }
+  @media(max-width:640px){.stats-row{grid-template-columns:repeat(2,1fr);}}
+  .stat-item {
+    padding: 48px 32px;
+    border-right: 1px solid rgba(197,160,89,.12);
+    text-align: center;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Bodoni Moda', serif;
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+    display: block;
+  }
+  .stat-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,.4);
+    display: block;
+    margin-top: 8px;
+  }
+
+  /* ── CRAFT PROCESS ── */
+  #craft { background: #0A0A0A; }
+  .process-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: rgba(197,160,89,.12);
+    margin-top: 64px;
+    border: 1px solid rgba(197,160,89,.12);
+  }
+  @media(max-width:768px){.process-grid{grid-template-columns:repeat(2,1fr);}}
+  .process-step {
+    background: #0A0A0A;
+    padding: 44px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: background .3s;
+  }
+  .process-step::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 0; height: 2px;
+    background: var(--gold);
+    transition: width .4s ease;
+  }
+  .process-step:hover { background: rgba(197,160,89,.04); }
+  .process-step:hover::before { width: 100%; }
+  .step-num {
+    font-family: 'Bodoni Moda', serif;
+    font-size: 52px;
+    font-weight: 900;
+    color: rgba(197,160,89,.1);
+    line-height: 1;
+    display: block;
+    margin-bottom: 20px;
+  }
+  .step-title {
+    font-family: 'Bodoni Moda', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+  .step-desc {
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(245,240,232,.5);
+  }
+
+  /* ── TESTIMONIALS ── */
+  #testimonials { background: var(--obsidian); overflow: hidden; }
+  .testimonials-wrap {
+    position: relative;
+    margin-top: 64px;
+  }
+  .testimonials-track {
+    display: flex;
+    gap: 24px;
+    animation: slideLeft 35s linear infinite;
+    width: max-content;
+  }
+  .testimonials-track:hover { animation-play-state: paused; }
+  @keyframes slideLeft {
+    0%{transform:translateX(0)}
+    100%{transform:translateX(-50%)}
+  }
+  .testimonial-card {
+    width: 340px;
+    flex-shrink: 0;
+    border: 1px solid rgba(197,160,89,.15);
+    padding: 36px 30px;
+    background: rgba(14,28,58,.12);
+    position: relative;
+  }
+  .testimonial-card::before {
+    content: '"';
+    position: absolute;
+    top: 16px; right: 24px;
+    font-family: 'Bodoni Moda', serif;
+    font-size: 80px;
+    font-weight: 900;
+    color: rgba(197,160,89,.08);
+    line-height: 1;
+  }
+  .stars {
+    display: flex;
+    gap: 3px;
+    margin-bottom: 18px;
+  }
+  .stars span { color: var(--gold); font-size: 12px; }
+  .testimonial-text {
+    font-size: 14px;
+    line-height: 1.75;
+    color: rgba(245,240,232,.7);
+    margin-bottom: 24px;
+    font-style: italic;
+  }
+  .testimonial-author {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  /* ── NEWSLETTER ── */
+  #newsletter {
+    background: linear-gradient(135deg, var(--navy) 0%, #080E1E 100%);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  #newsletter::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 80% at 50% 100%, rgba(197,160,89,.08) 0%, transparent 70%);
+  }
+  .newsletter-inner { position: relative; z-index: 2; max-width: 560px; margin: 0 auto; }
+  .newsletter-form {
+    display: flex;
+    gap: 0;
+    margin-top: 40px;
+    border: 1px solid rgba(197,160,89,.35);
+  }
+  .newsletter-form input {
+    flex: 1;
+    padding: 18px 24px;
+    background: rgba(13,13,13,.7);
+    border: none;
+    color: var(--white);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    outline: none;
+  }
+  .newsletter-form input::placeholder { color: rgba(245,240,232,.3); }
+  .newsletter-form button {
+    padding: 18px 28px;
+    background: var(--gold);
+    color: var(--obsidian);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    border: none;
+    cursor: none;
+    flex-shrink: 0;
+    transition: background .25s;
+  }
+  .newsletter-form button:hover { background: var(--gold-light); }
+  .newsletter-note {
+    margin-top: 14px;
+    font-size: 11px;
+    color: rgba(245,240,232,.3);
+    letter-spacing: .06em;
+  }
+
+  /* ── WHATSAPP CTA ── */
+  #whatsapp-cta {
+    background: var(--obsidian);
+    text-align: center;
+    padding: 80px 5vw;
+    border-top: 1px solid rgba(197,160,89,.1);
+  }
+  .wa-block {
+    max-width: 520px;
+    margin: 0 auto;
+    border: 1px solid rgba(197,160,89,.2);
+    padding: 56px 48px;
+    position: relative;
+  }
+  .wa-block::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 40px; right: 40px;
+    height: 2px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+  }
+  .wa-icon {
+    width: 52px; height: 52px;
+    background: #25D366;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 24px;
+  }
+  .wa-title {
+    font-family: 'Bodoni Moda', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 14px;
+  }
+  .wa-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: rgba(245,240,232,.5);
+    margin-bottom: 32px;
+  }
+  .wa-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    padding: 16px 36px;
+    background: #25D366;
+    color: #fff;
+    text-decoration: none;
+    border: none;
+    cursor: none;
+    transition: opacity .25s, transform .25s;
+  }
+  .wa-btn:hover { opacity: .88; transform: translateY(-2px); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #080808;
+    border-top: 1px solid rgba(197,160,89,.1);
+    padding: 72px 5vw 36px;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px;
+    padding-bottom: 56px;
+    border-bottom: 1px solid rgba(197,160,89,.1);
+    margin-bottom: 36px;
+  }
+  @media(max-width:768px){.footer-grid{grid-template-columns:1fr 1fr;}}
+  @media(max-width:480px){.footer-grid{grid-template-columns:1fr;}}
+  .footer-brand .brand-name {
+    font-family: 'Bodoni Moda', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 14px;
+    display: block;
+  }
+  .footer-brand p {
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(245,240,232,.4);
+    max-width: 260px;
+  }
+  .footer-col h4 {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 12px; }
+  .footer-col ul li a {
+    font-size: 13px;
+    color: rgba(245,240,232,.45);
+    text-decoration: none;
+    transition: color .25s;
+    cursor: none;
+  }
+  .footer-col ul li a:hover { color: var(--gold); }
+  .footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .footer-bottom p {
+    font-size: 11px;
+    color: rgba(245,240,232,.25);
+    letter-spacing: .06em;
+  }
+  .footer-bottom .legal a {
+    font-size: 11px;
+    color: rgba(245,240,232,.25);
+    text-decoration: none;
+    margin-left: 24px;
+    transition: color .2s;
+    cursor: none;
+  }
+  .footer-bottom .legal a:hover { color: var(--gold); }
+
+  /* ── REVEAL ANIMATIONS ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── LOADING SCREEN ── */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: var(--obsidian);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    transition: opacity .7s, visibility .7s;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+  .loader-logo {
+    font-family: 'Bodoni Moda', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: .1em;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:1} }
+  .loader-bar-wrap {
+    width: 160px;
+    height: 1px;
+    background: rgba(197,160,89,.2);
+    overflow: hidden;
+  }
+  .loader-bar {
+    height: 100%;
+    background: var(--gold);
+    animation: load 1.6s ease forwards;
+  }
+  @keyframes load { 0%{width:0} 100%{width:100%} }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.7);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s, visibility .3s;
+  }
+  .modal-overlay.open { opacity: 1; visibility: visible; }
+  .modal {
+    background: #111;
+    border: 1px solid rgba(197,160,89,.25);
+    max-width: 480px;
+    width: 90%;
+    padding: 48px;
+    position: relative;
+    transform: translateY(24px);
+    transition: transform .35s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-close {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: none;
+    border: none;
+    color: rgba(245,240,232,.4);
+    font-size: 22px;
+    cursor: none;
+    transition: color .2s;
+  }
+  .modal-close:hover { color: var(--gold); }
+  .modal-title {
+    font-family: 'Bodoni Moda', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .modal-sub { font-size: 13px; color: rgba(245,240,232,.5); margin-bottom: 28px; }
+  .modal-price { font-size: 22px; font-weight: 500; color: var(--gold-light); margin-bottom: 24px; }
+  .modal-label { font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  .modal-options { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  .modal-option {
+    padding: 8px 16px;
+    border: 1px solid rgba(197,160,89,.25);
+    font-size: 12px;
+    color: rgba(245,240,232,.6);
+    cursor: none;
+    transition: border-color .2s, color .2s;
+  }
+  .modal-option:hover, .modal-option.active {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .qty-row { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+  .qty-btn {
+    width: 32px; height: 32px;
+    border: 1px solid rgba(197,160,89,.3);
+    background: none;
+    color: var(--gold);
+    font-size: 16px;
+    cursor: none;
+    transition: background .2s;
+  }
+  .qty-btn:hover { background: rgba(197,160,89,.12); }
+  .qty-num { font-size: 15px; font-weight: 500; color: var(--white); min-width: 24px; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">Pascal & Pearls</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+</div>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- ANNOUNCEMENT BAR -->
+<div id="announcement">
+  <div class="announce-track" id="announce-track">
+    <span>Free shipping on orders above ₹1,499</span>
+    <span>Handcrafted in India · Artisan Beadwork</span>
+    <span>New Collection — The Pearl Era</span>
+    <span>14K Gold Accent · Natural Shell · Freshwater Pearl</span>
+    <span>Free shipping on orders above ₹1,499</span>
+    <span>Handcrafted in India · Artisan Beadwork</span>
+    <span>New Collection — The Pearl Era</span>
+    <span>14K Gold Accent · Natural Shell · Freshwater Pearl</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <canvas class="logo-icon" id="logo-canvas" width="34" height="34"></canvas>
+    Pascal & Pearls
+  </a>
+  <ul class="nav-links">
+    <li><a href="#bestsellers">Collection</a></li>
+    <li><a href="#heritage">Heritage</a></li>
+    <li><a href="#craft">Craft</a></li>
+    <li><a href="#newsletter">Journal</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="bag-btn" onclick="openModal('bag')">Bag (0)</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <p class="hero-eyebrow">C. Pascal Mary Heritage Collection</p>
+    <h1 class="hero-title">The<br><em>Pearl Era.</em></h1>
+    <p class="hero-sub">Hand-beaded artistry. Timeless femininity. Made to last lifetimes.</p>
+    <div class="hero-cta-row">
+      <button class="btn-primary" onclick="document.getElementById('bestsellers').scrollIntoView({behavior:'smooth'})">Explore Collection</button>
+      <button class="btn-ghost" onclick="document.getElementById('heritage').scrollIntoView({behavior:'smooth'})">Our Story</button>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE STRIP -->
+<div class="strip">
+  <div class="strip-track">
+    <span>Artisan Crafted</span>
+    <span>·</span>
+    <span>Freshwater Pearl</span>
+    <span>·</span>
+    <span>14K Gold Accent</span>
+    <span>·</span>
+    <span>Natural Shell</span>
+    <span>·</span>
+    <span>Hand-Beaded</span>
+    <span>·</span>
+    <span>Pascal & Pearls</span>
+    <span>·</span>
+    <span>The Pearl Era</span>
+    <span>·</span>
+    <span>Artisan Crafted</span>
+    <span>·</span>
+    <span>Freshwater Pearl</span>
+    <span>·</span>
+    <span>14K Gold Accent</span>
+    <span>·</span>
+    <span>Natural Shell</span>
+    <span>·</span>
+    <span>Hand-Beaded</span>
+    <span>·</span>
+    <span>Pascal & Pearls</span>
+    <span>·</span>
+    <span>The Pearl Era</span>
+    <span>·</span>
+  </div>
+</div>
+
+<!-- BESTSELLERS -->
+<section id="bestsellers">
+  <div class="products-header reveal">
+    <div>
+      <span class="section-label">Best Sellers</span>
+      <h2 class="section-title">The Signature<br><em>Collection</em></h2>
+    </div>
+    <a href="#" class="view-all">View All Pieces</a>
+  </div>
+  <div class="product-grid" id="product-grid">
+    <!-- Cards injected by JS -->
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat-item reveal">
+    <span class="stat-num" data-target="1200">0</span>
+    <span class="stat-label">Pieces Crafted</span>
+  </div>
+  <div class="stat-item reveal">
+    <span class="stat-num" data-target="18">0</span>
+    <span class="stat-label">Years of Heritage</span>
+  </div>
+  <div class="stat-item reveal">
+    <span class="stat-num" data-target="100">0</span>
+    <span class="stat-label">% Handmade</span>
+  </div>
+  <div class="stat-item reveal">
+    <span class="stat-num" data-target="500">0</span>
+    <span class="stat-label">Happy Customers</span>
+  </div>
+</div>
+
+<!-- HERITAGE -->
+<section id="heritage">
+  <div class="heritage-bg"></div>
+  <div class="heritage-grid">
+    <div class="heritage-text reveal">
+      <span class="section-label">Our Heritage</span>
+      <h2 class="section-title">A Legacy<br><em>of Craft</em></h2>
+      <div class="divider"></div>
+      <p>Pascal & Pearls was born from the hands of <strong>C. Pascal Mary</strong> — a visionary artisan whose family has threaded pearls and beads across generations. Each piece tells a story older than any trend.</p>
+      <p>We believe jewellery is memory made tangible. Every clasp, every bead, every silk thread is chosen with intentionality — not mass-produced, never rushed. This is the antidote to fast fashion.</p>
+      <p>From heirloom-quality freshwater pearl strands to boldly architectural bead collars, every Pascal & Pearls piece is a singular work of wearable art destined to be <strong>passed down, not thrown away.</strong></p>
+      <button class="btn-primary" style="margin-top:32px;pointer-events:all" onclick="document.getElementById('craft').scrollIntoView({behavior:'smooth'})">See How It's Made</button>
+    </div>
+    <div class="heritage-visual reveal">
+      <canvas id="heritage-canvas"></canvas>
+      <div class="heritage-label">
+        <p>Founded by</p>
+        <span>C. Pascal Mary</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CRAFT PROCESS -->
+<section id="craft">
+  <div class="reveal" style="text-align:center; max-width:560px; margin:0 auto 0;">
+    <span class="section-label">The Process</span>
+    <h2 class="section-title">Made by<br><em>Human Hands</em></h2>
+    <div class="divider" style="margin:28px auto;"></div>
+  </div>
+  <div class="process-grid">
+    <div class="process-step reveal">
+      <span class="step-num">01</span>
+      <div class="step-title">Source</div>
+      <p class="step-desc">Freshwater pearls and natural shell beads are hand-selected from trusted farms — only the finest make the cut.</p>
+    </div>
+    <div class="process-step reveal">
+      <span class="step-num">02</span>
+      <div class="step-title">Design</div>
+      <p class="step-desc">Each pattern is sketched by hand. Geometry meets organic form in layouts that balance tension and flow.</p>
+    </div>
+    <div class="process-step reveal">
+      <span class="step-num">03</span>
+      <div class="step-title">Thread</div>
+      <p class="step-desc">Silk thread, hand-knotted between each bead. No glue. No shortcuts. Every piece takes 4–12 hours to complete.</p>
+    </div>
+    <div class="process-step reveal">
+      <span class="step-num">04</span>
+      <div class="step-title">Finish</div>
+      <p class="step-desc">14K gold-filled clasps are fitted by hand. A final quality review. Then wrapped in our signature obsidian tissue.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials" style="padding-bottom:80px;">
+  <div class="reveal" style="text-align:center; max-width:480px; margin:0 auto 0;">
+    <span class="section-label">Community Love</span>
+    <h2 class="section-title">Words from<br><em>Our Wearers</em></h2>
+  </div>
+  <div class="testimonials-wrap" style="margin-top:56px;">
+    <div class="testimonials-track" id="ttrack">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section id="newsletter">
+  <div class="newsletter-inner reveal">
+    <span class="section-label">Stay Connected</span>
+    <h2 class="section-title" style="font-size:clamp(28px,4vw,48px);">Join the<br><em>Inner Circle</em></h2>
+    <p style="font-size:14px;color:rgba(245,240,232,.5);margin-top:16px;line-height:1.7;">Early access to new drops. Behind-the-scenes craftsmanship. Offers for our loyal circle only.</p>
+    <div class="newsletter-form">
+      <input type="email" placeholder="Your email address" id="email-input" />
+      <button onclick="subscribeEmail()">Subscribe</button>
+    </div>
+    <p class="newsletter-note">No spam. Ever. Unsubscribe anytime.</p>
+  </div>
+</section>
+
+<!-- WHATSAPP CTA -->
+<div id="whatsapp-cta">
+  <div class="wa-block reveal">
+    <div class="wa-icon">💬</div>
+    <div class="wa-title">Order via WhatsApp</div>
+    <p class="wa-text">Have a question? Want a custom piece? Connect with us directly on WhatsApp for a personal shopping experience. We respond within hours.</p>
+    <a href="https://wa.me/919999999999?text=Hello%20Pascal%20%26%20Pearls!%20I%27m%20interested%20in%20your%20collection." class="wa-btn" target="_blank">
+      <span>💬</span> Chat on WhatsApp
+    </a>
+    <p style="font-size:11px;color:rgba(245,240,232,.25);margin-top:18px;letter-spacing:.06em;">Replace the number above with your WhatsApp Business number</p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="brand-name">Pascal & Pearls</span>
+      <p>Handcrafted jewellery rooted in heritage. Each piece is a singular work of art made to be treasured across generations.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Collection</h4>
+      <ul>
+        <li><a href="#">Pearl Strands</a></li>
+        <li><a href="#">Bead Collars</a></li>
+        <li><a href="#">Gold Accents</a></li>
+        <li><a href="#">Bracelets</a></li>
+        <li><a href="#">New Arrivals</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Information</h4>
+      <ul>
+        <li><a href="#">Our Story</a></li>
+        <li><a href="#">The Craft</a></li>
+        <li><a href="#">Care Guide</a></li>
+        <li><a href="#">Sizing</a></li>
+        <li><a href="#">Custom Orders</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">FAQs</a></li>
+        <li><a href="#">Shipping</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="mailto:hello@pascalandpearls.com">Contact</a></li>
+        <li><a href="https://wa.me/919999999999" target="_blank">WhatsApp</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Pascal & Pearls. All rights reserved. Handcrafted in India.</p>
+    <div class="legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Refund Policy</a>
+    </div>
+  </div>
+</footer>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- BAG MODAL -->
+<div class="modal-overlay" id="bag-modal" onclick="if(event.target===this)closeBag()">
+  <div class="modal" id="bag-modal-inner">
+    <button class="modal-close" onclick="closeBag()">✕</button>
+    <div class="modal-title">Your Bag</div>
+    <div id="bag-items" style="margin-top:20px;font-size:14px;color:rgba(245,240,232,.5);">Your bag is empty.</div>
+    <div id="bag-total" style="margin-top:24px;font-size:16px;color:var(--gold-light);font-weight:500;"></div>
+    <button id="checkout-btn" style="display:none;margin-top:20px;" class="btn-primary" onclick="checkout()">Checkout via WhatsApp</button>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const PRODUCTS = [
+  { id:1, name:'Celestial Pearl Strand', material:'Freshwater Pearl | Silk Thread', price:'₹1,299.00', badge:'Best Seller', color:0xF0EAD6, sizes:['S – 14"','M – 16"','L – 18"','XL – 20"'] },
+  { id:2, name:'Obsidian Bead Collar', material:'Matte Onyx | 14K Gold Clasp', price:'₹1,899.00', badge:'New', color:0x222244, sizes:['XS','S','M','L'] },
+  { id:3, name:'Aurora Shell Bracelet', material:'Natural Shell | Gold Accent', price:'₹649.00', badge:'', color:0xE8D5A0, sizes:['S – 6.5"','M – 7"','L – 7.5"'] },
+  { id:4, name:'Navy Pearl Choker', material:'Dyed Pearl | Sterling Silver', price:'₹1,499.00', badge:'Limited', color:0x162B5C, sizes:['One Size'] },
+  { id:5, name:'Gold Seed Bead Cuff', material:'14K Gold Accent | Glass Bead', price:'₹899.00', badge:'', color:0xC5A059, sizes:['S – 6"','M – 7"','L – 8"'] },
+  { id:6, name:'Heritage Baroque Strand', material:'Baroque Pearl | Gold Wire', price:'₹2,199.00', badge:'Signature', color:0xDDD0B8, sizes:['M – 16"','L – 18"','XL – 20"'] },
+];
+
+const TESTIMONIALS = [
+  { text:'I wore the Celestial Pearl Strand to my best friend\'s wedding and got stopped ten times. It\'s simply the most beautiful thing I own.', author:'Priya S., Mumbai', stars:5 },
+  { text:'The craftsmanship is extraordinary. You can feel the care in every knot. Nothing like fast fashion jewellery.', author:'Ananya R., Delhi', stars:5 },
+  { text:'I ordered a custom collar for my mother\'s 50th birthday. Pascal & Pearls delivered something we will treasure forever.', author:'Meera T., Bangalore', stars:5 },
+  { text:'The packaging alone made me cry. The piece inside made me buy three more for gifts. Absolutely stunning brand.', author:'Lavanya K., Chennai', stars:5 },
+  { text:'I\'ve worn my bracelet every single day for six months. Still immaculate. Worth every rupee.', author:'Sana M., Hyderabad', stars:5 },
+  { text:'Genuinely one of the best e-commerce experiences I\'ve had. The website, the packaging, the jewellery — all exceptional.', author:'Divya P., Pune', stars:5 },
+];
+
+let bag = [];
+
+// ─── CURSOR ─────────────────────────────────────────────────────────────────
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+(function animRing(){ rx+=(mx-rx)*.12; ry+=(my-ry)*.12; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(animRing); })();
+document.querySelectorAll('a,button,.product-card,.add-bag,.btn-primary,.btn-ghost,.wa-btn,.modal-option').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ cursor.style.width='18px'; cursor.style.height='18px'; ring.style.width='56px'; ring.style.height='56px'; });
+  el.addEventListener('mouseleave',()=>{ cursor.style.width='10px'; cursor.style.height='10px'; ring.style.width='36px'; ring.style.height='36px'; });
+});
+
+// ─── LOADER ──────────────────────────────────────────────────────────────────
+window.addEventListener('load', ()=>{
+  setTimeout(()=>{
+    document.getElementById('loader').classList.add('hidden');
+    initReveal();
+  }, 1700);
+});
+
+// ─── LOGO CANVAS (mini animated pearl circle) ────────────────────────────────
+(function(){
+  const c = document.getElementById('logo-canvas');
+  if(!c) return;
+  const ctx = c.getContext('2d');
+  const W=34,H=34,cx=17,cy=17,R=12,N=10;
+  let t=0;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<N;i++){
+      const a = (i/N)*Math.PI*2 + t;
+      const x=cx+Math.cos(a)*R, y=cy+Math.sin(a)*R;
+      const r = i===0?4.5:2.5;
+      const g = ctx.createRadialGradient(x-.5,y-.5,0,x,y,r);
+      if(i===0){ g.addColorStop(0,'#fff'); g.addColorStop(.5,'#C5A059'); g.addColorStop(1,'#8B6B2A'); }
+      else { g.addColorStop(0,'#EDE8DF'); g.addColorStop(1,'#C5A059'); }
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+      ctx.fillStyle=g; ctx.fill();
+    }
+    t+=.012; requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ─── HERO THREE.JS (spinning pearl strand) ───────────────────────────────────
+(function(){
+  const canvas = document.getElementById('hero-canvas');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(canvas.parentElement.offsetWidth, canvas.parentElement.offsetHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.2;
+
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(55, canvas.parentElement.offsetWidth/canvas.parentElement.offsetHeight, .1, 100);
+  cam.position.set(0,0,7);
+
+  // Lights
+  const ambL = new THREE.AmbientLight(0xffffff,.3);
+  scene.add(ambL);
+  const keyL = new THREE.DirectionalLight(0xFFE8B0,2.5);
+  keyL.position.set(4,6,5);
+  scene.add(keyL);
+  const rimL = new THREE.DirectionalLight(0x162B5C,1.5);
+  rimL.position.set(-4,-2,-4);
+  scene.add(rimL);
+  const pL1 = new THREE.PointLight(0xC5A059,2,15);
+  pL1.position.set(3,2,3);
+  scene.add(pL1);
+
+  // Pearl material
+  const pearlMat = new THREE.MeshStandardMaterial({
+    color:0xF5F0E8, metalness:.05, roughness:.1,
+    envMapIntensity:1.2,
+  });
+  const goldMat = new THREE.MeshStandardMaterial({
+    color:0xC5A059, metalness:.95, roughness:.15,
+  });
+
+  // Build a helical strand of pearls
+  const group = new THREE.Group();
+  scene.add(group);
+  const N=28, H_RANGE=3.2;
+
+  for(let i=0;i<N;i++){
+    const t = i/(N-1);
+    const angle = t*Math.PI*2*2.5;
+    const y = -H_RANGE/2 + t*H_RANGE;
+    const r = 1.4 + Math.sin(t*Math.PI)*.4;
+    const x = Math.cos(angle)*r;
+    const z = Math.sin(angle)*r;
+    const size = 0.18 + Math.random()*.08;
+    const geo = new THREE.SphereGeometry(size,24,24);
+    const mat = i%5===0 ? goldMat.clone() : pearlMat.clone();
+    if(i%5!==0){ mat.color.setHSL(.1,.12,.88+Math.random()*.06); }
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(x,y,z);
+    group.add(mesh);
+  }
+
+  // Clasp sphere at top
+  const claspGeo = new THREE.SphereGeometry(.28,24,24);
+  const clasp = new THREE.Mesh(claspGeo, goldMat);
+  clasp.position.set(0, H_RANGE/2+.2, 0);
+  group.add(clasp);
+
+  // Floating particles
+  const partGeo = new THREE.BufferGeometry();
+  const positions = new Float32Array(300);
+  for(let i=0;i<300;i++) positions[i] = (Math.random()-.5)*18;
+  partGeo.setAttribute('position', new THREE.BufferAttribute(positions,3));
+  const partMat = new THREE.PointsMaterial({color:0xC5A059, size:.04, transparent:true, opacity:.4});
+  const parts = new THREE.Points(partGeo, partMat);
+  scene.add(parts);
+
+  // Mouse interaction
+  let targetRotX=0,targetRotY=0,curRotX=0,curRotY=0;
+  document.addEventListener('mousemove', e=>{
+    targetRotY = ((e.clientX/window.innerWidth)-.5)*.8;
+    targetRotX = ((e.clientY/window.innerHeight)-.5)*.4;
+  });
+
+  let raf;
+  function animate(){
+    raf = requestAnimationFrame(animate);
+    curRotX += (targetRotX-curRotX)*.04;
+    curRotY += (targetRotY-curRotY)*.04;
+    group.rotation.y += .006 + curRotY*.02;
+    group.rotation.x = curRotX*.3;
+    group.position.y = Math.sin(Date.now()*.0008)*.15;
+    parts.rotation.y += .0008;
+    pL1.position.x = Math.sin(Date.now()*.001)*3;
+    pL1.position.z = Math.cos(Date.now()*.001)*3;
+    renderer.render(scene, cam);
+  }
+  animate();
+
+  window.addEventListener('resize', ()=>{
+    const w=canvas.parentElement.offsetWidth, h=canvas.parentElement.offsetHeight;
+    renderer.setSize(w,h); cam.aspect=w/h; cam.updateProjectionMatrix();
+  });
+})();
+
+// ─── PRODUCT CARDS WITH THREE.JS ─────────────────────────────────────────────
+function buildProductGrid(){
+  const grid = document.getElementById('product-grid');
+  PRODUCTS.forEach((p,idx)=>{
+    const card = document.createElement('div');
+    card.className='product-card reveal';
+    card.style.transitionDelay = (idx*.12)+'s';
+    card.innerHTML=`
+      <div class="product-3d-wrap">
+        <canvas class="card-3d-canvas" id="pcanvas-${p.id}" width="400" height="320"></canvas>
+        <div class="card-overlay">
+          <button class="card-quick-add" onclick="openProduct(${p.id})">Quick View</button>
+        </div>
+        ${p.badge?`<div class="card-badge">${p.badge}</div>`:''}
+      </div>
+      <div class="card-body">
+        <div class="card-material">${p.material}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-footer">
+          <div class="card-price">${p.price}</div>
+          <button class="add-bag" onclick="addToBag(${p.id},event)">+ Add to Bag</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+    setTimeout(()=>init3DCard(p, `pcanvas-${p.id}`), 100);
+  });
+}
+
+function init3DCard(product, canvasId){
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
+  renderer.setSize(canvas.offsetWidth||400, canvas.offsetHeight||320);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.3;
+
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(50, (canvas.offsetWidth||400)/(canvas.offsetHeight||320), .1, 50);
+  cam.position.set(0,0,3.5);
+
+  scene.add(new THREE.AmbientLight(0xffffff,.4));
+  const key = new THREE.DirectionalLight(0xFFE8B0,2.8);
+  key.position.set(3,5,4); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x162B5C,1.2);
+  rim.position.set(-3,-2,-3); scene.add(rim);
+  const pt = new THREE.PointLight(0xC5A059,1.8,12);
+  pt.position.set(1.5,1.5,2); scene.add(pt);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  const pearlMat = new THREE.MeshStandardMaterial({color:product.color, metalness:.08, roughness:.08});
+  const goldMat = new THREE.MeshStandardMaterial({color:0xC5A059, metalness:.95, roughness:.12});
+
+  // Build product 3D model based on type
+  if(product.name.includes('Strand') || product.name.includes('Choker') || product.name.includes('Baroque')){
+    // Pearl strand — curved line of spheres
+    for(let i=0;i<20;i++){
+      const t=i/19, angle=t*Math.PI;
+      const x=(t-.5)*2.6, y=Math.sin(angle)*.4;
+      const r=i===0||i===19?.14 : .12+Math.sin(t*Math.PI)*.06;
+      const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,20), i%4===0?goldMat.clone():pearlMat.clone());
+      m.position.set(x,y,0); group.add(m);
+    }
+  } else if(product.name.includes('Collar')){
+    // Collar — ring of beads
+    for(let i=0;i<22;i++){
+      const a=(i/22)*Math.PI*2;
+      const x=Math.cos(a)*1.1, y=Math.sin(a)*.45, z=Math.sin(a*.5)*.2;
+      const r=.1;
+      const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,16), i%3===0?goldMat.clone():pearlMat.clone());
+      m.position.set(x,y,z); group.add(m);
+    }
+    // Pendant drop
+    const drop=new THREE.Mesh(new THREE.SphereGeometry(.18,20,20), pearlMat.clone());
+    drop.position.set(0,-0.75,0); group.add(drop);
+    const wire=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.35,8), goldMat.clone());
+    wire.position.set(0,-.57,0); group.add(wire);
+  } else if(product.name.includes('Bracelet') || product.name.includes('Cuff')){
+    // Bracelet — arc of beads
+    for(let i=0;i<14;i++){
+      const a=(i/13)*Math.PI*1.7 - Math.PI*.85;
+      const x=Math.cos(a)*.9, y=Math.sin(a)*.9;
+      const r=.1;
+      const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,16), i%4===0?goldMat.clone():pearlMat.clone());
+      m.position.set(x,y,0); group.add(m);
+    }
+  } else {
+    // Generic cluster
+    for(let i=0;i<12;i++){
+      const a=(i/12)*Math.PI*2, r=.6+Math.random()*.3;
+      const m=new THREE.Mesh(new THREE.SphereGeometry(.12+Math.random()*.08,16,16), i%3===0?goldMat.clone():pearlMat.clone());
+      m.position.set(Math.cos(a)*r, Math.sin(a)*r*.6, (Math.random()-.5)*.3);
+      group.add(m);
+    }
+  }
+
+  let hovered=false;
+  canvas.addEventListener('mouseenter',()=>hovered=true);
+  canvas.addEventListener('mouseleave',()=>hovered=false);
+
+  function animate(){
+    requestAnimationFrame(animate);
+    group.rotation.y += hovered ? .02 : .006;
+    group.rotation.x += hovered ? .008 : .002;
+    pt.position.x = Math.sin(Date.now()*.0015)*2;
+    renderer.render(scene,cam);
+  }
+  animate();
+}
+
+// ─── HERITAGE THREE.JS (large pearl spiral) ──────────────────────────────────
+(function(){
+  const canvas = document.getElementById('heritage-canvas');
+  if(!canvas) return;
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(canvas.offsetWidth||500, canvas.offsetHeight||480);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.3;
+
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(50, (canvas.offsetWidth||500)/(canvas.offsetHeight||480), .1, 100);
+  cam.position.set(0,0,6);
+
+  scene.add(new THREE.AmbientLight(0xffffff,.35));
+  const key = new THREE.DirectionalLight(0xFFE8B0,3);
+  key.position.set(5,6,5); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x162B5C,1.5);
+  rim.position.set(-4,-3,-4); scene.add(rim);
+  const pt = new THREE.PointLight(0xC5A059,2,14);
+  pt.position.set(2,2,3); scene.add(pt);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  const pearlMat = new THREE.MeshStandardMaterial({color:0xF5F0E8, metalness:.06, roughness:.08});
+  const goldMat = new THREE.MeshStandardMaterial({color:0xC5A059, metalness:.96, roughness:.12});
+  const navyMat = new THREE.MeshStandardMaterial({color:0x162B5C, metalness:.1, roughness:.3});
+
+  // Double helix necklace
+  const N=36;
+  for(let i=0;i<N;i++){
+    const t=i/(N-1);
+    const angle=t*Math.PI*4;
+    const y=-2+t*4;
+    const r1=1.4, r2=1.1;
+
+    // Strand 1
+    const m1=new THREE.Mesh(new THREE.SphereGeometry(.18,20,20), i%6===0?goldMat.clone():pearlMat.clone());
+    m1.position.set(Math.cos(angle)*r1, y, Math.sin(angle)*r1);
+    group.add(m1);
+
+    // Strand 2 (offset)
+    const mat2 = navyMat.clone();
+    mat2.color.setHSL(.62,.6,.25+Math.random()*.1);
+    const m2=new THREE.Mesh(new THREE.SphereGeometry(.14,18,18), i%7===0?goldMat.clone():mat2);
+    m2.position.set(Math.cos(angle+Math.PI)*r2, y+.06, Math.sin(angle+Math.PI)*r2);
+    group.add(m2);
+  }
+
+  let targetRotY=0, curRotY=0;
+  document.addEventListener('mousemove', e=>{
+    targetRotY = ((e.clientX/window.innerWidth)-.5)*.5;
+  });
+
+  function animate(){
+    requestAnimationFrame(animate);
+    curRotY += (targetRotY-curRotY)*.03;
+    group.rotation.y += .008 + curRotY*.015;
+    group.position.y = Math.sin(Date.now()*.0007)*.1;
+    pt.position.x = Math.sin(Date.now()*.0012)*3;
+    renderer.render(scene, cam);
+  }
+  animate();
+
+  window.addEventListener('resize',()=>{
+    const w=canvas.offsetWidth||500, h=canvas.offsetHeight||480;
+    renderer.setSize(w,h); cam.aspect=w/h; cam.updateProjectionMatrix();
+  });
+})();
+
+// ─── TESTIMONIALS ────────────────────────────────────────────────────────────
+function buildTestimonials(){
+  const track = document.getElementById('ttrack');
+  const all = [...TESTIMONIALS, ...TESTIMONIALS]; // duplicate for infinite
+  all.forEach(t=>{
+    const el=document.createElement('div');
+    el.className='testimonial-card';
+    el.innerHTML=`
+      <div class="stars">${'<span>★</span>'.repeat(t.stars)}</div>
+      <p class="testimonial-text">"${t.text}"</p>
+      <div class="testimonial-author">${t.author}</div>
+    `;
+    track.appendChild(el);
+  });
+}
+
+// ─── MODAL ───────────────────────────────────────────────────────────────────
+function openProduct(id){
+  const p = PRODUCTS.find(x=>x.id===id);
+  const content = document.getElementById('modal-content');
+  content.innerHTML=`
+    <div class="modal-title">${p.name}</div>
+    <div class="modal-sub">${p.material}</div>
+    <div class="modal-price">${p.price}</div>
+    <div class="modal-label">Select Size</div>
+    <div class="modal-options">
+      ${p.sizes.map((s,i)=>`<div class="modal-option${i===0?' active':''}" onclick="toggleSize(this)">${s}</div>`).join('')}
+    </div>
+    <div class="modal-label">Quantity</div>
+    <div class="qty-row">
+      <button class="qty-btn" onclick="changeQty(-1)">−</button>
+      <span class="qty-num" id="qty-num">1</span>
+      <button class="qty-btn" onclick="changeQty(1)">+</button>
+    </div>
+    <button class="btn-primary" style="width:100%;text-align:center;" onclick="addToBagFromModal(${p.id})">Add to Bag</button>
+    <a href="https://wa.me/919999999999?text=Hello!%20I'm%20interested%20in%20${encodeURIComponent(p.name)}%20(${encodeURIComponent(p.price)})" target="_blank" class="wa-btn" style="width:100%;justify-content:center;margin-top:12px;display:flex;">
+      <span>💬</span> Order via WhatsApp
+    </a>
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(){ document.getElementById('modal-overlay').classList.remove('open'); }
+function toggleSize(el){
+  el.closest('.modal-options').querySelectorAll('.modal-option').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+}
+function changeQty(d){
+  const el=document.getElementById('qty-num');
+  const v=Math.max(1,parseInt(el.textContent)+d);
+  el.textContent=v;
+}
+function addToBagFromModal(id){
+  const p=PRODUCTS.find(x=>x.id===id);
+  const qty=parseInt(document.getElementById('qty-num').textContent);
+  for(let i=0;i<qty;i++) bag.push(p);
+  closeModal();
+  updateBagBtn();
+  showToast(p.name+' added to bag!');
+}
+function addToBag(id, e){
+  e.stopPropagation();
+  const p=PRODUCTS.find(x=>x.id===id);
+  bag.push(p);
+  updateBagBtn();
+  showToast(p.name+' added to bag!');
+}
+function updateBagBtn(){
+  document.querySelector('.bag-btn').textContent=`Bag (${bag.length})`;
+}
+function openModal(type){
+  if(type==='bag'){
+    const items=document.getElementById('bag-items');
+    const total=document.getElementById('bag-total');
+    const btn=document.getElementById('checkout-btn');
+    if(bag.length===0){
+      items.innerHTML='<p style="color:rgba(245,240,232,.4);font-size:14px;">Your bag is empty.</p>';
+      total.innerHTML='';
+      btn.style.display='none';
+    } else {
+      const counts={};
+      bag.forEach(p=>counts[p.id]=(counts[p.id]||{count:0,item:p}), counts[p.id]&&counts[p.id].count++);
+      const merged={};
+      bag.forEach(p=>{ if(!merged[p.id]){merged[p.id]={...p,qty:0};} merged[p.id].qty++; });
+      items.innerHTML=Object.values(merged).map(p=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(197,160,89,.1);">
+          <div>
+            <div style="font-size:14px;color:var(--white);margin-bottom:4px;">${p.name}</div>
+            <div style="font-size:11px;color:rgba(245,240,232,.4);letter-spacing:.1em;">${p.material}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="color:var(--gold-light);font-size:14px;">${p.price}</div>
+            <div style="color:rgba(245,240,232,.35);font-size:11px;">Qty: ${p.qty}</div>
+          </div>
+        </div>
+      `).join('');
+      total.innerHTML=`<div style="text-align:right;"><span style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);">Total</span><br><span style="font-size:22px;color:var(--gold-light);">₹${bag.reduce((a,p)=>a+parseInt(p.price.replace(/[^0-9]/g,'')),0).toLocaleString('en-IN')}.00</span></div>`;
+      btn.style.display='block';
+    }
+    document.getElementById('bag-modal').classList.add('open');
+  }
+}
+function closeBag(){ document.getElementById('bag-modal').classList.remove('open'); }
+function checkout(){
+  const summary=bag.map(p=>p.name).join(', ');
+  window.open(`https://wa.me/919999999999?text=Hello%20Pascal%20%26%20Pearls!%20I'd%20like%20to%20order:%20${encodeURIComponent(summary)}`,'_blank');
+  closeBag();
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+function showToast(msg){
+  const t=document.createElement('div');
+  t.style.cssText='position:fixed;bottom:32px;right:32px;background:var(--gold);color:#0D0D0D;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;padding:14px 24px;z-index:9999;opacity:0;transform:translateY(12px);transition:all .35s;';
+  t.textContent=msg;
+  document.body.appendChild(t);
+  requestAnimationFrame(()=>{ t.style.opacity='1'; t.style.transform='translateY(0)'; });
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateY(8px)'; setTimeout(()=>t.remove(),400); },2500);
+}
+
+// ─── SCROLL REVEAL ───────────────────────────────────────────────────────────
+function initReveal(){
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('visible');
+        // Counter animation
+        const num = e.target.querySelector('[data-target]');
+        if(num && !num.dataset.done){
+          num.dataset.done='1';
+          const target=+num.dataset.target;
+          let cur=0;
+          const step=target/60;
+          const id=setInterval(()=>{
+            cur=Math.min(cur+step, target);
+            num.textContent=Math.round(cur)+(target===100?'%':'+');
+            if(cur>=target) clearInterval(id);
+          },20);
+        }
+      }
+    });
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+}
+
+// ─── NEWSLETTER ──────────────────────────────────────────────────────────────
+function subscribeEmail(){
+  const v=document.getElementById('email-input').value;
+  if(!v||!v.includes('@')){ showToast('Enter a valid email'); return; }
+  document.getElementById('email-input').value='';
+  showToast('Welcome to the Inner Circle ✦');
+}
+
+// ─── PARALLAX on SCROLL ───────────────────────────────────────────────────────
+window.addEventListener('scroll', ()=>{
+  const y=window.scrollY;
+  const hero=document.getElementById('hero');
+  if(hero) hero.style.backgroundPositionY = (y*.4)+'px';
+  const heroContent=document.querySelector('.hero-content');
+  if(heroContent) heroContent.style.transform=`translateY(${y*.18}px)`;
+});
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+buildProductGrid();
+buildTestimonials();
+</script>
+</body>
+</html>
